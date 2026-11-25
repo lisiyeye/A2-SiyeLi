@@ -33,7 +33,9 @@ java -cp bin AssignmentTwo
 The program prints its log to the console and writes two files into `backup\`
 (`a2-park-backup.txt` and `a2-damaged-backup.txt`), so run it from the project folder.
 A full transcript of one run is in [`docs/sample-output.txt`](docs/sample-output.txt) and can be
-opened next to the console while recording the video.
+opened next to the console while recording the video; the video itself is planned in
+[`docs/VIDEO-OUTLINE.md`](docs/VIDEO-OUTLINE.md) and scripted word for word in
+[`docs/VIDEO-SCRIPT.md`](docs/VIDEO-SCRIPT.md).
 
 ## The eight parts of the brief
 

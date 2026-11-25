@@ -55,6 +55,24 @@ who cannot explain their code may face an academic misconduct allegation.
 * [ ] The WakaTime report is your own tracking data for this project
 * [ ] The zip is named exactly `A2-s_li_81.zip` and contains `src\`, `README.md`, `docs\`, `run.bat`
 
+## Getting the repository onto GitHub
+
+This folder is already a git repository with one commit, so the project only needs a remote:
+
+```bat
+cd "A2-s_li_81"
+git remote add origin https://github.com/lisiyeye/A2-SiyeLi.git
+git push -u origin main
+```
+
+Create the empty repository on GitHub first (private is recommended), then invite the tutor and the unit
+assessor as collaborators under *Settings → Collaborators*.
+
+The brief marks a history of frequent, meaningful commits, and a single commit does not show progress. Keep
+committing as you work through the code yourself — every commit must record a real change you made, with a
+message that says what it was. Do not backdate commits; a history that pretends to be spread over weeks
+when it was written in one afternoon is easy to spot and is worse than an honest short history.
+
 ## Suggested commit sequence
 
 The brief marks the GitHub history, so make the commits as you work through the parts rather than one
