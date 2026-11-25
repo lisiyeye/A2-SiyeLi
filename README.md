@@ -368,6 +368,8 @@ name would be written as a semicolon (`ParkBackup.clean`).
 ## Submission checklist
 
 * [x] Source code, `README.md`, `run.bat`, `.gitignore`, sample output in `docs/`
+* [x] Chinese code-design notes (Word): `代码设计说明.docx` — the same file is submitted as
+      `A2-s_li_81-代码设计说明.docx`
 * [ ] Push the project to GitHub with regular, descriptive commits and invite the tutor and unit assessor
       (private repository recommended)
 * [ ] Zip the project as `A2-s_li_81.zip`

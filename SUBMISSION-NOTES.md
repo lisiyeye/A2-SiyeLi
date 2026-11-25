@@ -21,6 +21,7 @@ GenAI declaration: <paste the declaration that matches your own use — see belo
 | File | Where to get it |
 | --- | --- |
 | `A2-s_li_81.zip` | the zipped project folder (this folder) |
+| `A2-s_li_81-代码设计说明.docx` | the Chinese code-design notes (the same file is inside the project as `代码设计说明.docx`) |
 | `A2-s_li_81-WakaTime.png` | your own WakaTime report for this project (screenshot or PDF) |
 
 ## The two declarations allowed by the brief
