@@ -1,0 +1,22 @@
+# Compiled output
+bin/
+out/
+*.class
+
+# Files the demonstration writes each time it runs
+backup/a2-park-backup.txt
+backup/a2-damaged-backup.txt
+
+# Editors and IDEs
+.idea/
+*.iml
+*.ipr
+.settings/
+.classpath
+.project
+.vscode/
+
+# Operating system clutter
+Thumbs.db
+Desktop.ini
+.DS_Store

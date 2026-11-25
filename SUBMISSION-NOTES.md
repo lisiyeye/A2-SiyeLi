@@ -1,0 +1,77 @@
+# Submission notes — A2-s_li_81
+
+Copy the text below into the Blackboard submission comments, replace the two links, and attach the two
+files. The declaration at the end must be the truthful one for how the work was produced.
+
+## Text for the Blackboard submission comments
+
+```text
+GitHub repository: https://github.com/lisiyeye/A2-s_li_81
+  (private repository; the tutor and the unit assessor are invited as collaborators)
+
+Video (shareable OneDrive link): <paste the link here>
+
+WakaTime report: attached as A2-s_li_81-WakaTime.png
+
+GenAI declaration: <paste the declaration that matches your own use — see below>
+```
+
+## Attachments to upload
+
+| File | Where to get it |
+| --- | --- |
+| `A2-s_li_81.zip` | the zipped project folder (this folder) |
+| `A2-s_li_81-WakaTime.png` | your own WakaTime report for this project (screenshot or PDF) |
+
+## The two declarations allowed by the brief
+
+Use **one** of these, and only the one that is true.
+
+If GenAI was used:
+
+```text
+I acknowledge that I have used Generative AI tools to complete this assessment in accordance with the
+conditions outlined in the Assessment Brief. I used [tool name(s)] to [describe how they were used, e.g.
+generate ideas, check grammar, organise structure].
+```
+
+If GenAI was not used:
+
+```text
+I acknowledge that I have not knowingly used GenAI to complete this assessment.
+```
+
+The brief classifies this assessment as GenAI Level 2: research ideas, learning and debugging are allowed,
+but the code and its comments may not be written by a GenAI tool. Be careful with the wording so that the
+declaration is accurate, and be ready to explain every class in the video — the brief warns that a student
+who cannot explain their code may face an academic misconduct allegation.
+
+## Before you submit
+
+* [ ] Every file compiles from a clean `bin` folder: `javac -encoding UTF-8 -Xlint:all -d bin src\*.java`
+* [ ] `java -cp bin AssignmentTwo` runs to `END OF DEMONSTRATION` without an exception
+* [ ] The GitHub repository has regular commits made while you worked, each with a description
+* [ ] The video is at most 5 minutes, shows the code, and covers the four pillars and the collections
+* [ ] The WakaTime report is your own tracking data for this project
+* [ ] The zip is named exactly `A2-s_li_81.zip` and contains `src\`, `README.md`, `docs\`, `run.bat`
+
+## Suggested commit sequence
+
+The brief marks the GitHub history, so make the commits as you work through the parts rather than one
+commit at the end. A sequence that matches the structure of the code:
+
+| # | Commit message |
+| --- | --- |
+| 1 | Add project skeleton, README and run script |
+| 2 | Part 1: abstract Person, Staff and Visitor with validation and identity |
+| 3 | Part 1: age ordering through Comparable and the default-ticket constructor |
+| 4 | Part 2: abstract Attraction with identifier, operator and shared machinery |
+| 5 | Part 2: Ride and Show with their own cycle rules |
+| 6 | Part 2: Inspectable interface, InspectionRecord and Toilet |
+| 7 | Part 3: FIFO waiting line with join, serve and display |
+| 8 | Part 4: visit history with search, count and the two orderings |
+| 9 | Part 5: cycle runs, batches and every refusal path |
+| 10 | Part 6: Park with lookup by ID, seats per attraction and distinct visitors |
+| 11 | Part 7: one-file backup and restore with damaged-file handling |
+| 12 | Part 8: thread pool, synchronized park-wide tally and the verification |
+| 13 | Documentation: README design notes, video outline, sample output |
