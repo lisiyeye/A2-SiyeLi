@@ -49,16 +49,21 @@ who cannot explain their code may face an academic misconduct allegation.
 
 ## Before you submit
 
-* [ ] Every file compiles from a clean `bin` folder: `javac -encoding UTF-8 -Xlint:all -d bin src\*.java`
-* [ ] `java -cp bin AssignmentTwo` runs to `END OF DEMONSTRATION` without an exception
-* [ ] The GitHub repository has regular commits made while you worked, each with a description
-* [ ] The video is at most 5 minutes, shows the code, and covers the four pillars and the collections
-* [ ] The WakaTime report is your own tracking data for this project
-* [ ] The zip is named exactly `A2-s_li_81.zip` and contains `src\`, `README.md`, `docs\`, `run.bat`
+Status on 2026-12-05. Tick the last four off as you finish them.
+
+* [x] Every file compiles from a clean `bin` folder: `javac -encoding UTF-8 -Xlint:all -d bin src\*.java`
+* [x] `java -cp bin AssignmentTwo` runs to `END OF DEMONSTRATION` without an exception
+* [x] The Chinese design document is finished: `A2-s_li_81-代码设计说明.docx` (21 pages)
+* [x] The WakaTime screenshot is renamed `A2-s_li_81-WakaTime.png` (real dashboard capture, cropped to the browser)
+* [ ] The repository is pushed to GitHub and the tutor and unit assessor are invited
+* [ ] The video is recorded, under 5 minutes, and uploaded to OneDrive with a shareable link
+* [ ] The GenAI declaration is chosen and pasted into the Blackboard comments
+* [ ] Everything is uploaded before **2026-12-07 23:59**
+* [ ] The zip is named exactly `A2-s_li_81.zip` and contains `src\`, `README.md`, `docs\`, `run.bat`, `代码设计说明.docx`
 
 ## Getting the repository onto GitHub
 
-This folder is already a git repository with one commit, so the project only needs a remote:
+This folder is already a git repository with five commits, so the project only needs a remote:
 
 ```bat
 cd "A2-s_li_81"
