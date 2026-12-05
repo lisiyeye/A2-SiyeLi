@@ -55,26 +55,31 @@ Status on 2026-12-05. Tick the last four off as you finish them.
 * [x] `java -cp bin AssignmentTwo` runs to `END OF DEMONSTRATION` without an exception
 * [x] The Chinese design document is finished: `A2-s_li_81-代码设计说明.docx` (21 pages)
 * [x] The WakaTime screenshot is renamed `A2-s_li_81-WakaTime.png` (real dashboard capture, cropped to the browser)
-* [ ] The repository is pushed to GitHub and the tutor and unit assessor are invited
+* [x] The repository is pushed to GitHub (**public**, so the link is enough): https://github.com/lisiyeye/A2-SiyeLi
 * [ ] The video is recorded, under 5 minutes, and uploaded to OneDrive with a shareable link
 * [ ] The GenAI declaration is chosen and pasted into the Blackboard comments
 * [ ] Everything is uploaded before **2026-12-07 23:59**
 * [ ] The zip is named exactly `A2-s_li_81.zip` and contains `src\`, `README.md`, `docs\`, `run.bat`, `代码设计说明.docx`
 
-## Getting the repository onto GitHub
+## The repository is already on GitHub
 
-This folder is already a git repository with five commits, so the project only needs a remote:
+**https://github.com/lisiyeye/A2-SiyeLi** — public, so the tutor and the unit assessor only need the link;
+no collaborator invitations are required. The remote `origin` is already configured and all commits are
+pushed.
+
+To push a later change:
 
 ```bat
-cd "A2-s_li_81"
-git remote add origin https://github.com/lisiyeye/A2-SiyeLi.git
-git push -u origin main
+git add -A
+git commit -m "what you changed"
+git push
 ```
 
-Create the empty repository on GitHub first (private is recommended), then invite the tutor and the unit
-assessor as collaborators under *Settings → Collaborators*.
+This machine reaches GitHub over SSH (`github.com` is mapped to `ssh.github.com:443` in `~/.ssh/config`,
+because HTTPS port 443 to `github.com` is blocked on this network). A write-enabled deploy key for this one
+repository is registered on the repo; to revoke it later, use *Settings → Deploy keys*.
 
-The brief marks a history of frequent, meaningful commits, and a single commit does not show progress. Keep
+The brief marks a history of frequent, meaningful commits, and six commits do not show much progress. Keep
 committing as you work through the code yourself — every commit must record a real change you made, with a
 message that says what it was. Do not backdate commits; a history that pretends to be spread over weeks
 when it was written in one afternoon is easy to spot and is worse than an honest short history.
