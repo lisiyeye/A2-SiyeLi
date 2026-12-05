@@ -1,0 +1,514 @@
+==============================================================================
+PROG2004 Object Oriented Programming - Assessment 2
+Theme park attraction and visitor management system
+Siye Li (25258949)
+==============================================================================
+
+
+==============================================================================
+PART 1 - MODELLING THE PARK'S PEOPLE
+==============================================================================
+
+Every object is stored as Person, yet each one prints its own details:
+------------------------------------------------------------------------------
+ID             : 101
+Name           : Dan
+Age            : 29
+Role           : Staff
+Job title      : Ride Operator
+------------------------------------------------------------------------------
+ID             : 102
+Name           : Ellie
+Age            : 34
+Role           : Staff
+Job title      : Show Host
+------------------------------------------------------------------------------
+ID             : 2001
+Name           : Tom
+Age            : 24
+Role           : Visitor
+Ticket type    : Day Pass
+------------------------------------------------------------------------------
+ID             : 2002
+Name           : Lily
+Age            : 31
+Role           : Visitor
+Ticket type    : Annual Pass
+------------------------------------------------------------------------------
+ID             : 2003
+Name           : Jack
+Age            : 19
+Role           : Visitor
+Ticket type    : Day Pass
+------------------------------------------------------------------------------
+ID             : 2004
+Name           : Mia
+Age            : 8
+Role           : Visitor
+Ticket type    : Child Pass
+------------------------------------------------------------------------------
+
+A second constructor supplies a sensible default for the ticket type:
+    jack.getTicketType() -> "Day Pass"
+    petra.getJobTitle() -> "Park Attendant"
+
+IDENTITY - two objects with the same ID are the same person (equals/hashCode):
+    secondTom.equals(tom)                      -> true
+    secondTom.hashCode() == tom.hashCode()     -> true
+    tom.equals(lily)                           -> false
+    staff #101 equals visitor #101             -> false
+
+ORDERING - Visitor implements Comparable, so visitors sort by age:
+    before sorting: Lily [2002] (31), Mia [2004] (8), Tom [2001] (24), Jack [2003] (19)
+    after sorting : Mia [2004] (8), Jack [2003] (19), Tom [2001] (24), Lily [2002] (31)
+    youngest first is Mia [2004] at age 8, oldest last is Lily [2002] at age 31.
+
+INVALID OBJECTS ARE IMPOSSIBLE - every constructor argument is validated:
+    [rejected] A person's ID must be a positive whole number (digits only) but was 0.
+    [rejected] A person's name must not be blank.
+    [rejected] A person's age must be between 0 and 120 but was 130.
+
+==============================================================================
+PART 2 - MODELLING THE PARK'S ATTRACTIONS
+==============================================================================
+
+One ride, one show and one toilet:
+------------------------------------------------------------------------------
+ID             : 101
+Name           : Cyclone Coaster
+Kind           : Ride
+Seats per cycle: 4
+Operator       : none assigned
+Waiting line   : 0 visitor(s)
+Visit history  : 0 seat(s)
+Cycles run     : 0
+Inspection     : OPEN - never inspected
+------------------------------------------------------------------------------
+ID             : 201
+Name           : Dolphin Spectacular
+Kind           : Show
+Seats per cycle: 40
+Operator       : none assigned
+Waiting line   : 0 visitor(s)
+Visit history  : 0 seat(s)
+Cycles run     : 0
+------------------------------------------------------------------------------
+ID             : 901
+Location       : Main entrance
+Kind           : Facility (not an attraction)
+Inspection     : OPEN - never inspected
+------------------------------------------------------------------------------
+
+OPERATORS - an attraction is run by a member of staff who can be assigned
+and removed, and the attraction is what keeps the link:
+[Ride #101 Cyclone Coaster] OK: operator assigned: Dan [101] (Ride Operator).
+[Show #201 Dolphin Spectacular] OK: operator assigned: Ellie [102] (Show Host).
+[Ride #101 Cyclone Coaster] OK: operator removed: Dan [101].
+[Ride #101 Cyclone Coaster] OK: operator assigned: Dan [101] (Ride Operator).
+
+INSPECTION - the ride and the toilet are closed through the same contract:
+[Ride #101 Cyclone Coaster] Tom [2001] joined the line (position 1).
+[Ride #101 Cyclone Coaster] Lily [2002] joined the line (position 2).
+[Staff #101 Dan] OK: closed Ride #101 Cyclone Coaster for inspection.
+[Ride #101 Cyclone Coaster] status now: CLOSED for inspection by Dan [101]
+    is the ride closed while the inspection is under way? true
+    the ride refuses to run while it is closed:
+[Ride #101 Cyclone Coaster] REFUSED: cycle 1 not run - it is closed for inspection.
+    a visitor is turned away while the ride is closed:
+[Ride #101 Cyclone Coaster] REFUSED: Jack [2003] cannot join the line - the ride is closed for inspection.
+[Staff #101 Dan] OK: recorded the outcome PASSED for Ride #101 Cyclone Coaster.
+[Ride #101 Cyclone Coaster] status now: OPEN - last inspection PASSED by Dan [101]
+    is the ride closed now? false
+    the visitors who were already waiting are served:
+[Ride #101 Cyclone Coaster] cycle 1 completed - Ride dispatched 2 visitor(s): Tom [2001], Lily [2002].
+
+The same staff method inspects the toilet, one step close-record-open:
+[Staff #101 Dan] OK: closed Toilet #901 Main entrance for inspection.
+[Toilet #901 Main entrance] status now: CLOSED for inspection by Dan [101]
+[Staff #101 Dan] OK: recorded the outcome PASSED for Toilet #901 Main entrance.
+[Toilet #901 Main entrance] status now: OPEN - last inspection PASSED by Dan [101]
+------------------------------------------------------------------------------
+ID             : 901
+Location       : Main entrance
+Kind           : Facility (not an attraction)
+Inspection     : OPEN - last inspection PASSED by Dan [101]
+------------------------------------------------------------------------------
+
+A second outcome exists, and it is recorded the same way. The contract
+reopens the object once the outcome is stored, as the brief defines it;
+a real park would keep a ride that failed its inspection closed:
+[Staff #101 Dan] OK: closed Toilet #901 Main entrance for inspection.
+[Toilet #901 Main entrance] status now: CLOSED for inspection by Dan [101]
+[Staff #101 Dan] OK: recorded the outcome FAILED for Toilet #901 Main entrance.
+[Toilet #901 Main entrance] status now: OPEN - last inspection FAILED by Dan [101]
+    toilet status -> OPEN - last inspection FAILED by Dan [101]
+
+The show is deliberately not Inspectable: there is no machinery on the
+stage to check, so a line such as the following would not compile:
+    dan.performInspection(dolphinShow, InspectionOutcome.PASSED);
+The interface therefore adds the capability only where it is needed.
+
+==============================================================================
+PART 3 - THE WAITING LINE
+==============================================================================
+
+Five visitors join the line, in the order they arrive:
+[Ride #101 Cyclone Coaster] Tom [2001] joined the line (position 1).
+[Ride #101 Cyclone Coaster] Lily [2002] joined the line (position 2).
+[Ride #101 Cyclone Coaster] Jack [2003] joined the line (position 3).
+[Ride #101 Cyclone Coaster] Mia [2004] joined the line (position 4).
+[Ride #101 Cyclone Coaster] Sam [2005] joined the line (position 5).
+
+[Ride #101 Cyclone Coaster] waiting line, first in first served (5 visitor(s)):
+    1. Tom [2001] (age 24, Day Pass)
+    2. Lily [2002] (age 31, Annual Pass)
+    3. Jack [2003] (age 19, Day Pass)
+    4. Mia [2004] (age 8, Child Pass)
+    5. Sam [2005] (age 45, Day Pass)
+
+The visitor at the front is the next to be served:
+[Ride #101 Cyclone Coaster] served next: Tom [2001] left the line (4 still waiting).
+    serveNextVisitor() returned Tom [2001], and 4 visitor(s) are still waiting.
+
+[Ride #101 Cyclone Coaster] waiting line, first in first served (4 visitor(s)):
+    1. Lily [2002] (age 31, Annual Pass)
+    2. Jack [2003] (age 19, Day Pass)
+    3. Mia [2004] (age 8, Child Pass)
+    4. Sam [2005] (age 45, Day Pass)
+
+Serving the rest, one at a time, until the line is empty:
+[Ride #101 Cyclone Coaster] served next: Lily [2002] left the line (3 still waiting).
+[Ride #101 Cyclone Coaster] served next: Jack [2003] left the line (2 still waiting).
+[Ride #101 Cyclone Coaster] served next: Mia [2004] left the line (1 still waiting).
+[Ride #101 Cyclone Coaster] served next: Sam [2005] left the line (0 still waiting).
+[Ride #101 Cyclone Coaster] the waiting line is empty.
+Serving an empty line is refused instead of throwing:
+[Ride #101 Cyclone Coaster] WARNING: cannot serve the next visitor: nobody is waiting.
+
+==============================================================================
+PART 4 - THE VISIT HISTORY
+==============================================================================
+
+Visitors are recorded as they are served (Tom rode twice, so he
+appears twice: the history counts seats, not people):
+[Ride #101 Cyclone Coaster] history recorded Mia [2004] (history now holds 1 seat(s)).
+[Ride #101 Cyclone Coaster] history recorded Tom [2001] (history now holds 2 seat(s)).
+[Ride #101 Cyclone Coaster] history recorded Lily [2002] (history now holds 3 seat(s)).
+[Ride #101 Cyclone Coaster] history recorded Jack [2003] (history now holds 4 seat(s)).
+[Ride #101 Cyclone Coaster] history recorded Tom [2001] (history now holds 5 seat(s)).
+
+Searching the history by visitor:
+[Ride #101 Cyclone Coaster] does the history contain Tom [2001]? yes
+[Ride #101 Cyclone Coaster] does the history contain Sam [2005]? no
+
+[Ride #101 Cyclone Coaster] visit history holds 5 seat(s) served today.
+
+[Ride #101 Cyclone Coaster] visit history in the order visitors were served (5 seat(s)):
+    1. Mia [2004] (age 8, Child Pass)
+    2. Tom [2001] (age 24, Day Pass)
+    3. Lily [2002] (age 31, Annual Pass)
+    4. Jack [2003] (age 19, Day Pass)
+    5. Tom [2001] (age 24, Day Pass)
+
+[Ride #101 Cyclone Coaster] visit history ordered by visitor age (Comparable):
+    1. Mia [2004] (age 8, Child Pass)
+    2. Jack [2003] (age 19, Day Pass)
+    3. Tom [2001] (age 24, Day Pass)
+    4. Tom [2001] (age 24, Day Pass)
+    5. Lily [2002] (age 31, Annual Pass)
+
+[Ride #101 Cyclone Coaster] visit history ordered by name then ID (Comparator):
+    1. Jack [2003] (age 19, Day Pass)
+    2. Lily [2002] (age 31, Annual Pass)
+    3. Mia [2004] (age 8, Child Pass)
+    4. Tom [2001] (age 24, Day Pass)
+    5. Tom [2001] (age 24, Day Pass)
+
+The stored history keeps the order visitors were served: only the
+copies are sorted, one with Comparable and one with Comparator.
+
+==============================================================================
+PART 5 - OPERATING AN ATTRACTION
+==============================================================================
+
+A ride with no operator refuses to run, even with visitors waiting:
+[Ride #101 Cyclone Coaster] Tom [2001] joined the line (position 1).
+[Ride #101 Cyclone Coaster] Lily [2002] joined the line (position 2).
+[Ride #101 Cyclone Coaster] REFUSED: cycle 1 not run - no operator is assigned.
+
+[Ride #101 Cyclone Coaster] OK: operator assigned: Dan [101] (Ride Operator).
+More visitors join the line now that the ride can run:
+[Ride #101 Cyclone Coaster] Jack [2003] joined the line (position 3).
+[Ride #101 Cyclone Coaster] Mia [2004] joined the line (position 4).
+[Ride #101 Cyclone Coaster] Sam [2005] joined the line (position 5).
+[Ride #101 Cyclone Coaster] Zoe [2006] joined the line (position 6).
+[Ride #101 Cyclone Coaster] Eli [2007] joined the line (position 7).
+
+The ride serves 3 visitors per cycle. Cycles before: 0
+[Ride #101 Cyclone Coaster] cycle 1 completed - Ride dispatched 3 visitor(s): Tom [2001], Lily [2002], Jack [2003].
+[Ride #101 Cyclone Coaster] cycle 2 completed - Ride dispatched 3 visitor(s): Mia [2004], Sam [2005], Zoe [2006].
+[Ride #101 Cyclone Coaster] cycle 3 completed - Ride dispatched 1 visitor(s): Eli [2007].
+Cycles after: 3
+
+With the line empty the ride refuses to run again:
+[Ride #101 Cyclone Coaster] REFUSED: cycle 4 not run - nobody is waiting.
+
+A ride that is closed for inspection refuses to run as well:
+[Ride #101 Cyclone Coaster] Nina [2008] joined the line (position 1).
+[Staff #101 Dan] OK: closed Ride #101 Cyclone Coaster for inspection.
+[Ride #101 Cyclone Coaster] status now: CLOSED for inspection by Dan [101]
+[Ride #101 Cyclone Coaster] REFUSED: cycle 4 not run - it is closed for inspection.
+[Staff #101 Dan] OK: recorded the outcome PASSED for Ride #101 Cyclone Coaster.
+[Ride #101 Cyclone Coaster] status now: OPEN - last inspection PASSED by Dan [101]
+Once the inspection is recorded the waiting visitor is served:
+[Ride #101 Cyclone Coaster] cycle 4 completed - Ride dispatched 1 visitor(s): Nina [2008].
+
+[Ride #101 Cyclone Coaster] the waiting line is empty.
+[Ride #101 Cyclone Coaster] visit history in the order visitors were served (8 seat(s)):
+    1. Tom [2001] (age 24, Day Pass)
+    2. Lily [2002] (age 31, Annual Pass)
+    3. Jack [2003] (age 19, Day Pass)
+    4. Mia [2004] (age 8, Child Pass)
+    5. Sam [2005] (age 45, Day Pass)
+    6. Zoe [2006] (age 27, Day Pass)
+    7. Eli [2007] (age 52, Annual Pass)
+    8. Nina [2008] (age 22, Day Pass)
+[Ride #101 Cyclone Coaster] visit history holds 8 seat(s) served today.
+    Ride #101 Cyclone Coaster ran 4 cycle(s) today.
+
+A show runs whenever it has an operator - the queue is not part of its rule:
+[Show #201 Dolphin Spectacular] OK: operator assigned: Ellie [102] (Show Host).
+[Show #201 Dolphin Spectacular] Tom [2001] joined the line (position 1).
+[Show #201 Dolphin Spectacular] Mia [2004] joined the line (position 2).
+    cycles before: 0
+[Show #201 Dolphin Spectacular] cycle 1 completed - Show admitted 2 visitor(s): Tom [2001], Mia [2004].
+    the house is empty now, but the show still performs:
+[Show #201 Dolphin Spectacular] cycle 2 completed - Show admitted 0 visitor(s): the house was empty and the cycle still counts.
+    cycles after: 2
+[Show #201 Dolphin Spectacular] visit history holds 2 seat(s) served today.
+
+The same cycle method served both attractions, and each supplied only its
+own rule: a ride needs somebody waiting, a show never does.
+
+==============================================================================
+PART 6 - MANAGING THE PARK
+==============================================================================
+
+Attractions are registered; the identifier is the key of the park:
+[Sunshine Theme Park] OK: registered Ride #101 Cyclone Coaster (3 seat(s) per cycle).
+[Sunshine Theme Park] OK: registered Show #201 Dolphin Spectacular (10 seat(s) per cycle).
+[Sunshine Theme Park] OK: registered Ride #301 Carousel (4 seat(s) per cycle).
+A second attraction with an identifier that is already used is rejected:
+[Sunshine Theme Park] WARNING: cannot register Ride #101 Second Coaster: ID 101 is already used by Ride #101 Cyclone Coaster.
+[Ride #101 Cyclone Coaster] OK: operator assigned: Dan [101] (Ride Operator).
+[Show #201 Dolphin Spectacular] OK: operator assigned: Ellie [102] (Show Host).
+[Ride #301 Carousel] OK: operator assigned: Petra [103] (Carousel Operator).
+
+Some visitors are served, and Tom attends three attractions:
+[Ride #101 Cyclone Coaster] Tom [2001] joined the line (position 1).
+[Ride #101 Cyclone Coaster] Lily [2002] joined the line (position 2).
+[Ride #101 Cyclone Coaster] Jack [2003] joined the line (position 3).
+[Ride #101 Cyclone Coaster] Mia [2004] joined the line (position 4).
+[Ride #101 Cyclone Coaster] cycle 1 completed - Ride dispatched 3 visitor(s): Tom [2001], Lily [2002], Jack [2003].
+[Ride #101 Cyclone Coaster] cycle 2 completed - Ride dispatched 1 visitor(s): Mia [2004].
+[Show #201 Dolphin Spectacular] Tom [2001] joined the line (position 1).
+[Show #201 Dolphin Spectacular] Sam [2005] joined the line (position 2).
+[Show #201 Dolphin Spectacular] cycle 1 completed - Show admitted 2 visitor(s): Tom [2001], Sam [2005].
+[Ride #301 Carousel] Tom [2001] joined the line (position 1).
+[Ride #301 Carousel] Mia [2004] joined the line (position 2).
+[Ride #301 Carousel] cycle 1 completed - Ride dispatched 2 visitor(s): Tom [2001], Mia [2004].
+
+[Sunshine Theme Park] seats served per attraction (a visitor served twice counts twice):
+    Ride #101 Cyclone Coaster -> 4 seat(s) over 2 cycle(s), 0 visitor(s) still waiting
+    Show #201 Dolphin Spectacular -> 2 seat(s) over 1 cycle(s), 0 visitor(s) still waiting
+    Ride #301 Carousel -> 2 seat(s) over 1 cycle(s), 0 visitor(s) still waiting
+[Sunshine Theme Park] total seats served across the park: 8.
+
+An attraction is looked up directly by its identifier, not by searching:
+[Sunshine Theme Park] found ID 201 -> Show #201 Dolphin Spectacular, 2 seat(s) served in 1 cycle(s).
+------------------------------------------------------------------------------
+ID             : 201
+Name           : Dolphin Spectacular
+Kind           : Show
+Seats per cycle: 10
+Operator       : Ellie [102]
+Waiting line   : 0 visitor(s)
+Visit history  : 2 seat(s)
+Cycles run     : 1
+------------------------------------------------------------------------------
+[Sunshine Theme Park] WARNING: no attraction with ID 999 is registered.
+
+[Sunshine Theme Park] distinct visitors admitted today: 5 (out of 8 seat(s) served).
+[Sunshine Theme Park] fewer people than seats, so some visitors attended more than one attraction.
+    five different people were served, but Tom was served three times,
+    so the park reports 5 distinct visitors out of 8 seats.
+
+==============================================================================
+PART 7 - BACKING UP AND RESTORING THE PARK
+==============================================================================
+
+A park is built with visitors waiting and visitors already served:
+[Backup Demo Park] OK: registered Ride #101 Cyclone Coaster (3 seat(s) per cycle).
+[Backup Demo Park] OK: registered Show #201 Dolphin Spectacular (5 seat(s) per cycle).
+[Ride #101 Cyclone Coaster] OK: operator assigned: Dan [101] (Ride Operator).
+[Show #201 Dolphin Spectacular] OK: operator assigned: Ellie [102] (Show Host).
+[Ride #101 Cyclone Coaster] Tom [2001] joined the line (position 1).
+[Ride #101 Cyclone Coaster] Lily [2002] joined the line (position 2).
+[Ride #101 Cyclone Coaster] Jack [2003] joined the line (position 3).
+[Ride #101 Cyclone Coaster] Mia [2004] joined the line (position 4).
+[Ride #101 Cyclone Coaster] Sam [2005] joined the line (position 5).
+[Ride #101 Cyclone Coaster] cycle 1 completed - Ride dispatched 3 visitor(s): Tom [2001], Lily [2002], Jack [2003].
+[Ride #101 Cyclone Coaster] cycle 2 completed - Ride dispatched 2 visitor(s): Mia [2004], Sam [2005].
+[Ride #101 Cyclone Coaster] Zoe [2006] joined the line (position 1).
+[Ride #101 Cyclone Coaster] Eli [2007] joined the line (position 2).
+[Show #201 Dolphin Spectacular] Tom [2001] joined the line (position 1).
+[Show #201 Dolphin Spectacular] Mia [2004] joined the line (position 2).
+[Show #201 Dolphin Spectacular] Jack [2003] joined the line (position 3).
+[Show #201 Dolphin Spectacular] cycle 1 completed - Show admitted 3 visitor(s): Tom [2001], Mia [2004], Jack [2003].
+[Show #201 Dolphin Spectacular] Nina [2008] joined the line (position 1).
+Saving the whole park to one text file:
+[Backup] OK: saved 2 attraction(s), 3 waiting visitor record(s) and 8 history record(s) to backup\a2-park-backup.txt.
+    the file backup\a2-park-backup.txt holds:
+        # PROG2004 Assessment 2 - theme park backup, one record per line.
+        # ATTRACTION,kind,id,name,seatsPerCycle,cyclesRun
+        # OPERATOR,attractionId,staffId,name,age,jobTitle
+        # QUEUE,attractionId,visitorId,name,age,ticketType
+        # HISTORY,attractionId,visitorId,name,age,ticketType
+        # Each attraction is written as a group: ATTRACTION, then its
+        # OPERATOR, then the waiting visitors, then the served visitors.
+        ATTRACTION,Ride,101,Cyclone Coaster,3,2
+        OPERATOR,101,101,Dan,29,Ride Operator
+        QUEUE,101,2006,Zoe,27,Day Pass
+        QUEUE,101,2007,Eli,52,Annual Pass
+        HISTORY,101,2001,Tom,24,Day Pass
+        HISTORY,101,2002,Lily,31,Annual Pass
+        HISTORY,101,2003,Jack,19,Day Pass
+        HISTORY,101,2004,Mia,8,Child Pass
+        HISTORY,101,2005,Sam,45,Day Pass
+        ATTRACTION,Show,201,Dolphin Spectacular,5,1
+        OPERATOR,201,102,Ellie,34,Show Host
+        QUEUE,201,2008,Nina,22,Day Pass
+        HISTORY,201,2001,Tom,24,Day Pass
+        HISTORY,201,2004,Mia,8,Child Pass
+        HISTORY,201,2003,Jack,19,Day Pass
+
+Reading the file back into a fresh park:
+[Restored park] OK: registered Ride #101 Cyclone Coaster (3 seat(s) per cycle).
+[Restored park] OK: registered Show #201 Dolphin Spectacular (5 seat(s) per cycle).
+[Backup] OK: restored 2 attraction(s) from 15 record(s); no damaged lines.
+
+Comparing the saved park with the restored park:
+    Ride #101 Cyclone Coaster
+        seats per cycle  : 3 = 3
+        operator         : Dan [101] = Dan [101]
+        waiting line     : 2 = 2  (2006, 2007) = (2006, 2007)
+        visit history    : 5 = 5  (2001, 2002, 2003, 2004, 2005) = (2001, 2002, 2003, 2004, 2005)
+        cycles run       : 2 = 2
+        result           : MATCH
+    Show #201 Dolphin Spectacular
+        seats per cycle  : 5 = 5
+        operator         : Ellie [102] = Ellie [102]
+        waiting line     : 1 = 1  (2008) = (2008)
+        visit history    : 3 = 3  (2001, 2004, 2003) = (2001, 2004, 2003)
+        cycles run       : 1 = 1
+        result           : MATCH
+
+The counts of the two parks:
+[Backup Demo Park] distinct visitors admitted today: 5 (out of 8 seat(s) served).
+[Backup Demo Park] fewer people than seats, so some visitors attended more than one attraction.
+[Restored park] distinct visitors admitted today: 5 (out of 8 seat(s) served).
+[Restored park] fewer people than seats, so some visitors attended more than one attraction.
+
+The restored park is a working park, not just stored data: a restored ride
+still has its operator, its line and its cycle counter, so it can run again:
+[Ride #101 Cyclone Coaster] cycle 3 completed - Ride dispatched 2 visitor(s): Zoe [2006], Eli [2007].
+    the restored ride has now run 3 cycle(s) and served 7 seat(s), and 0 visitor(s) are still waiting.
+
+A missing file is reported and the program carries on with an empty park:
+[Backup] WARNING: the backup file backup\a2-no-such-backup.txt does not exist, so an empty park was created.
+    the park from a missing file holds 0 attraction(s).
+
+A damaged file is reported line by line, and the good lines are still
+restored, so one bad record does not cost the whole park:
+[Restored park] OK: registered Ride #301 Tea Cups (3 seat(s) per cycle).
+[Backup] WARNING: line 5 skipped - the visitor age 'abc' is not a whole number [line was: QUEUE,301,3002,Age-Is-Not-A-Number,abc,Day Pass]
+[Backup] WARNING: line 6 skipped - the seats per cycle 'many' is not a whole number [line was: ATTRACTION,Show,999,Broken Show,many,0]
+[Backup] WARNING: line 7 skipped - no attraction with ID 3003 has been read yet [line was: QUEUE,3003,3003,Ghost,40,Day Pass]
+[Backup] WARNING: line 8 skipped - unknown record type 'VISITOR' [line was: VISITOR,301,3004,Unknown Record,30,Day Pass]
+[Backup] WARNING: line 9 skipped - expected 6 value(s) but found 5 [line was: HISTORY,301,3005,Eli,33]
+[Restored park] OK: registered Show #401 Magic Show (10 seat(s) per cycle).
+[Backup] OK: restored 2 attraction(s) from 5 record(s) and skipped 5 damaged line(s).
+
+What survived the damaged file:
+[Restored park] seats served per attraction (a visitor served twice counts twice):
+    Ride #301 Tea Cups -> 0 seat(s) over 0 cycle(s), 1 visitor(s) still waiting
+    Show #401 Magic Show -> 1 seat(s) over 1 cycle(s), 0 visitor(s) still waiting
+[Restored park] total seats served across the park: 1.
+
+The Tea Cups kept their queue, but the one visitor whose age was
+damaged was dropped; the Magic Show was restored completely; the five
+lines that could not be read were skipped, each with its reason above.
+
+==============================================================================
+PART 8 - RUNNING THE PARK CONCURRENTLY
+==============================================================================
+
+[Concurrent Park] OK: registered Ride #101 Cyclone Coaster (3 seat(s) per cycle).
+[Concurrent Park] OK: registered Show #201 Dolphin Spectacular (10 seat(s) per cycle).
+[Ride #101 Cyclone Coaster] OK: operator assigned: Dan [101] (Ride Operator).
+[Show #201 Dolphin Spectacular] OK: operator assigned: Ellie [102] (Show Host).
+[Ride #101 Cyclone Coaster] Tom [3001] joined the line (position 1).
+[Ride #101 Cyclone Coaster] Lily [3002] joined the line (position 2).
+[Ride #101 Cyclone Coaster] Jack [3003] joined the line (position 3).
+[Ride #101 Cyclone Coaster] Mia [3004] joined the line (position 4).
+[Ride #101 Cyclone Coaster] Sam [3005] joined the line (position 5).
+[Ride #101 Cyclone Coaster] Zoe [3006] joined the line (position 6).
+[Ride #101 Cyclone Coaster] Eli [3007] joined the line (position 7).
+[Ride #101 Cyclone Coaster] Nina [3008] joined the line (position 8).
+[Ride #101 Cyclone Coaster] Omar [3009] joined the line (position 9).
+[Ride #101 Cyclone Coaster] Ruby [3010] joined the line (position 10).
+[Ride #101 Cyclone Coaster] Kai [3011] joined the line (position 11).
+[Ride #101 Cyclone Coaster] Ivy [3012] joined the line (position 12).
+[Show #201 Dolphin Spectacular] Ben [4001] joined the line (position 1).
+[Show #201 Dolphin Spectacular] Ada [4002] joined the line (position 2).
+[Show #201 Dolphin Spectacular] Max [4003] joined the line (position 3).
+Two attractions, 12 and 3 visitors waiting, run 4 cycles each at the same time.
+The park-wide total is shared, so it is guarded by a synchronized method.
+
+The main thread waits for the workers to finish ...
+[pool-1-thread-1] started 4 cycle(s) for Ride #101 Cyclone Coaster.
+[pool-1-thread-2] started 4 cycle(s) for Show #201 Dolphin Spectacular.
+[pool-1-thread-1] Ride #101 Cyclone Coaster, cycle 1 of 4:
+[Ride #101 Cyclone Coaster] cycle 1 completed - Ride dispatched 3 visitor(s): Tom [3001], Lily [3002], Jack [3003].
+[pool-1-thread-2] Show #201 Dolphin Spectacular, cycle 1 of 4:
+[Show #201 Dolphin Spectacular] cycle 1 completed - Show admitted 3 visitor(s): Ben [4001], Ada [4002], Max [4003].
+[pool-1-thread-2] Show #201 Dolphin Spectacular, cycle 2 of 4:
+[pool-1-thread-1] Ride #101 Cyclone Coaster, cycle 2 of 4:
+[Show #201 Dolphin Spectacular] cycle 2 completed - Show admitted 0 visitor(s): the house was empty and the cycle still counts.
+[Ride #101 Cyclone Coaster] cycle 2 completed - Ride dispatched 3 visitor(s): Mia [3004], Sam [3005], Zoe [3006].
+[pool-1-thread-2] Show #201 Dolphin Spectacular, cycle 3 of 4:
+[pool-1-thread-1] Ride #101 Cyclone Coaster, cycle 3 of 4:
+[Show #201 Dolphin Spectacular] cycle 3 completed - Show admitted 0 visitor(s): the house was empty and the cycle still counts.
+[Ride #101 Cyclone Coaster] cycle 3 completed - Ride dispatched 3 visitor(s): Eli [3007], Nina [3008], Omar [3009].
+[pool-1-thread-1] Ride #101 Cyclone Coaster, cycle 4 of 4:
+[pool-1-thread-2] Show #201 Dolphin Spectacular, cycle 4 of 4:
+[Show #201 Dolphin Spectacular] cycle 4 completed - Show admitted 0 visitor(s): the house was empty and the cycle still counts.
+[Ride #101 Cyclone Coaster] cycle 4 completed - Ride dispatched 3 visitor(s): Ruby [3010], Kai [3011], Ivy [3012].
+[pool-1-thread-2] finished Show #201 Dolphin Spectacular after 4 cycle(s).
+[pool-1-thread-1] finished Ride #101 Cyclone Coaster after 4 cycle(s).
+
+[Concurrent Park] seats served per attraction (a visitor served twice counts twice):
+    Ride #101 Cyclone Coaster -> 12 seat(s) over 4 cycle(s), 0 visitor(s) still waiting
+    Show #201 Dolphin Spectacular -> 3 seat(s) over 4 cycle(s), 0 visitor(s) still waiting
+[Concurrent Park] total seats served across the park: 15.
+
+Final park-wide total: 15 visitor(s) served.
+Sum of the attractions' own histories: 15 visitor(s).
+The two agree, so no seat was lost: the synchronized tally counted
+every cycle of both threads exactly once.
+Without synchronization, two threads reading the total at the same time
+would overwrite each other's addition and the total would come out short.
+
+==============================================================================
+END OF DEMONSTRATION - all eight parts of the brief were exercised.
+==============================================================================
